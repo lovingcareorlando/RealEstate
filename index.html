@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Control Center | A+ Simulator</title>
+    <style>
+        :root { --nav-dark: #2c3e50; --primary-blue: #3498db; --bg: #f4f7f6; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            margin: 0; background: var(--bg); 
+            display: flex; flex-direction: column; align-items: center; 
+        }
+
+        .main-nav { 
+            width: 100%; background: var(--nav-dark); padding: 15px 0; 
+            display: flex; justify-content: center; margin-bottom: 30px;
+        }
+        .main-nav h1 { color: white; margin: 0; font-size: 18px; letter-spacing: 2px; }
+
+        .control-card {
+            background: white; width: 90%; max-width: 800px;
+            border-radius: 15px; padding: 40px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: center; margin-bottom: 50px;
+        }
+
+        h2 { color: var(--nav-dark); margin-bottom: 10px; }
+        .subtitle { color: #7f8c8d; margin-bottom: 30px; font-size: 15px; }
+
+        /* SELECT ALL BAR */
+        .select-all-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+            max-width: 800px;
+            width: 100%;
+        }
+        .select-all-btn {
+            background: #ecf0f1;
+            border: 1px solid #ddd;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #7f8c8d;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .select-all-btn:hover { background: #dcdde1; }
+
+        .unit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px; text-align: left; margin-bottom: 40px;
+        }
+
+        .unit-item {
+            background: #fff; border: 1px solid #eee; border-radius: 8px;
+            padding: 15px; display: flex; align-items: center; cursor: pointer;
+            transition: 0.2s;
+        }
+        .unit-item:hover { border-color: var(--primary-blue); background: #f0faff; }
+        .unit-item input { margin-right: 15px; transform: scale(1.2); }
+        .unit-label { font-size: 14px; color: #34495e; line-height: 1.4; }
+        .unit-label strong { color: var(--nav-dark); }
+
+        .settings-row {
+            border-top: 1px solid #eee; padding-top: 30px;
+            display: flex; flex-direction: column; align-items: center; gap: 15px;
+        }
+        .select-group { display: flex; align-items: center; gap: 15px; }
+        select {
+            padding: 12px 20px; border-radius: 8px; border: 1px solid #ddd;
+            font-size: 16px; background: white; cursor: pointer;
+        }
+
+        .start-btn {
+            background: var(--primary-blue); color: white; border: none;
+            padding: 20px 60px; border-radius: 50px; font-size: 18px;
+            font-weight: bold; cursor: pointer; margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .start-btn:hover { background: #2980b9; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+
+<nav class="main-nav">
+    <h1>A+ SIMULATOR</h1>
+</nav>
+
+<div class="control-card">
+    <h2>Exam Control Center</h2>
+    <p class="subtitle">Select your Units and choose your question limit below.</p>
+
+    <div class="select-all-bar">
+        <button class="select-all-btn" onclick="toggleAll()">Select All Categories</button>
+    </div>
+
+    <div class="unit-grid" id="unit-injector">
+        </div>
+
+    <div class="settings-row">
+        <div class="select-group">
+            <label style="font-weight: bold; color: #7f8c8d;">Questions to load:</label>
+            <select id="q-limit">
+                <option value="10">10 Questions</option>
+                <option value="20">20 Questions</option>
+                <option value="50">50 Questions</option>
+                <option value="0">Full Exam (All Questions)</option>
+            </select>
+        </div>
+
+        <button class="start-btn" onclick="launch()">START EXAM →</button>
+    </div>
+</div>
+
+<script>
+    const units = [
+        { id: "I.", title: "License Law and Administration", desc: "FL Statutes, FREC powers, and licensing requirements." },
+        { id: "II.", title: "Brokerage Relationships", desc: "Agency laws, single agent, no brokerage, and transition." },
+        { id: "III.", title: "Property and Casualty", desc: "Types of property, ownership rights, and insurance basics." },
+        { id: "IV.", title: "Contracts", desc: "Elements of a valid contract, listings, and purchase agreements." },
+        { id: "V.", title: "Residential Mortgages", desc: "Financing instruments, FHA vs VA, and primary markets." },
+        { id: "VI.", title: "Legal Descriptions", desc: "Metes & bounds, government survey, and plat systems." },
+        { id: "VII.", title: "Real Estate Related Computations", desc: "Closing statements, math formulas, and prorations." }
+    ];
+
+    function init() {
+        const grid = document.getElementById('unit-injector');
+        units.forEach(u => {
+            const item = document.createElement('div');
+            item.className = 'unit-item';
+            item.onclick = () => {
+                const cb = item.querySelector('input');
+                cb.checked = !cb.checked;
+            };
+            item.innerHTML = `
+                <input type="checkbox" class="unit-cb" value="${u.id}" onclick="event.stopPropagation()">
+                <div class="unit-label">
+                    <strong>Unit ${u.id}</strong><br>
+                    <span>${u.title}</span><br>
+                    <small style="color:#95a5a6">${u.desc}</small>
+                </div>
+            `;
+            grid.appendChild(item);
+        });
+    }
+
+    // TOGGLE ALL LOGIC
+    function toggleAll() {
+        const checkboxes = document.querySelectorAll('.unit-cb');
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+        checkboxes.forEach(cb => cb.checked = !allChecked);
+    }
+
+    function launch() {
+        const checkboxes = document.querySelectorAll('.unit-cb:checked');
+        const selected = Array.from(checkboxes).map(cb => cb.value);
+        const limit = document.getElementById('q-limit').value;
+
+        if (selected.length === 0) {
+            alert("Please select at least one unit!");
+            return;
+        }
+
+        localStorage.setItem('selectedUnits', JSON.stringify(selected));
+        localStorage.setItem('questionLimit', limit);
+        window.location.href = 'practice.html';
+    }
+
+    init();
+</script>
+</body>
+</html>

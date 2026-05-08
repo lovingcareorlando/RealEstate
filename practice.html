@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Results | A+ Simulator</title>
+    <style>
+        /* THE RESULTS CARD STYLING */
+        body { 
+            background: #f4f7f6; 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+        }
+        
+        .results-card { 
+            background: white; 
+            width: 90%; 
+            max-width: 550px; 
+            padding: 60px 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.08); 
+            text-align: center; 
+        }
+
+        .score-number { 
+            font-size: 82px; 
+            font-weight: 900; 
+            color: #2c3e50; 
+            margin: 0; 
+            line-height: 1;
+        }
+
+        .score-subtitle { 
+            color: #bdc3c7; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            font-size: 14px; 
+            margin-top: 10px;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        /* THE PERFORMANCE BARS */
+        .performance-section {
+            text-align: left;
+            margin: 40px 0;
+        }
+
+        .bar-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: bold;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .progress-track {
+            background: #ecf0f1;
+            height: 16px;
+            border-radius: 20px;
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%; /* Animated via JS */
+            transition: width 1.5s cubic-bezier(0.1, 0.5, 0.1, 1);
+        }
+
+        /* Color States */
+        .bg-red { background-color: #e74c3c; }
+        .bg-yellow { background-color: #f1c40f; }
+        .bg-green { background-color: #2ecc71; }
+
+        .raw-data {
+            color: #95a5a6;
+            font-size: 15px;
+            margin-top: 20px;
+        }
+
+        /* ACTION BUTTONS */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:active { transform: scale(0.98); }
+
+        .btn-retry { background: #3498db; color: white; }
+        .btn-home { background: #8e44ad; color: white; }
+
+    </style>
+</head>
+<body>
+
+    <div class="results-card">
+        <h1 class="score-number" id="final-pct">0%</h1>
+        <div class="score-subtitle">Final Examination Grade</div>
+
+        <div class="performance-section">
+            <div class="bar-header">
+                <span>Performance Level</span>
+                <span id="rank-label">Calculating...</span>
+            </div>
+            <div class="progress-track">
+                <div id="visual-bar" class="progress-fill"></div>
+            </div>
+            <div class="raw-data" id="stat-line">
+                Answered 0 questions correctly.
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="index.html" class="action-btn btn-home">BACK TO SORTER</a>
+            <a href="practice.html" class="action-btn btn-retry">RETAKE EXAM</a>
+        </div>
+    </div>
+
+    <script>
+        // 1. Pull the results from browser memory
+        const correct = parseInt(localStorage.getItem('finalScore')) || 0;
+        const total = parseInt(localStorage.getItem('totalAsked')) || 0;
+        
+        // 2. Calculate Percentage
+        const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+        // 3. Update Text
+        document.getElementById('final-pct').innerText = pct + "%";
+        document.getElementById('stat-line').innerText = `You correctly answered ${correct} out of ${total} questions.`;
+
+        // 4. Update Bar & Rank Label
+        const bar = document.getElementById('visual-bar');
+        const rank = document.getElementById('rank-label');
+
+        // Delay animation slightly so user sees it grow
+        setTimeout(() => {
+            bar.style.width = pct + "%";
+            
+            if (pct < 70) {
+                bar.classList.add('bg-red');
+                rank.innerText = "Needs Improvement";
+                rank.style.color = "#e74c3c";
+            } else if (pct < 85) {
+                bar.classList.add('bg-yellow');
+                rank.innerText = "Proficient";
+                rank.style.color = "#f39c12";
+            } else {
+                bar.classList.add('bg-green');
+                rank.innerText = "Mastery";
+                rank.style.color = "#2ecc71";
+            }
+        }, 500);
+
+    </script>
+</body>
+</html>
